@@ -66,6 +66,17 @@ const char *parse(const String &text, std::vector<Entry> &result, bool skipBad =
   return nullptr;
 }
 
+String format(const std::vector<Entry> &list) {
+  String out;
+  char line[96];
+  for (const Entry &entry : list) {
+    snprintf(line, sizeof(line), "%s %s %02d:%02d %d\n", entry.room.c_str(), entry.button.c_str(),
+             entry.minute / 60, entry.minute % 60, entry.days);
+    out += line;
+  }
+  return out;
+}
+
 }  // namespace
 
 void begin() {
@@ -110,23 +121,25 @@ const char *replace(const String &text) {
   if (const char *error = parse(text, parsed)) {
     return error;
   }
-  current = parsed;
+  // Save first, so the page only shows a schedule that survives a restart.
+  // An empty schedule is saved as "\n": putString() returns the length
+  // written, and 0 would look the same as a failed write.
+  String saved = format(parsed);
+  if (saved.length() == 0) {
+    saved = "\n";
+  }
   Preferences settings;
-  settings.begin(kSettings, false);
-  settings.putString("entries", schedule::text());
+  const bool stored = settings.begin(kSettings, false) && settings.putString("entries", saved) == saved.length();
   settings.end();
+  if (!stored) {
+    return "the hub could not save the schedule";
+  }
+  current = parsed;
   return nullptr;
 }
 
 String text() {
-  String out;
-  char line[96];
-  for (const Entry &entry : current) {
-    snprintf(line, sizeof(line), "%s %s %02d:%02d %d\n", entry.room.c_str(), entry.button.c_str(),
-             entry.minute / 60, entry.minute % 60, entry.days);
-    out += line;
-  }
-  return out;
+  return format(current);
 }
 
 }  // namespace schedule

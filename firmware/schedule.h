@@ -23,7 +23,8 @@ void loop();
 const std::vector<Entry> &entries();
 
 // Replaces the whole schedule with text in the format of text(), one entry
-// per line: "ROOM BUTTON HH:MM DAYS". Returns nullptr, or why it was refused.
+// per line: "ROOM BUTTON HH:MM DAYS", and saves it in flash. Returns nullptr
+// once saved, or why it was refused; a refused schedule changes nothing.
 const char *replace(const String &text);
 
 String text();
