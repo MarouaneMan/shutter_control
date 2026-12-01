@@ -99,6 +99,7 @@ On the page, under a room, tap _Add a time_, pick the time, the button and the d
 | `/dev/ttyUSB0: no such file or directory`           | The ESP32 is unplugged or has another name. Check `ls /dev/ttyUSB*` and pass it with `bin/shutterctl --port /dev/ttyUSB1 status`. |
 | `bin/shutterctl wifi` says `could not join`         | Check the password and that the network is 2.4 GHz. Nothing was saved.                                                            |
 | http://hub.local doesn't open                       | Phone on the same Wi-Fi? `bin/shutterctl status` shows the IP address; open that instead.                                         |
+| The page takes seconds to load, or the Home Screen app hangs | The hub's Wi-Fi link is losing packets. Keep it away from computers (USB 3 ports disturb 2.4 GHz), power it from a phone charger, and move it closer to the router. |
 | The page shows no time / the schedule doesn't run   | The ESP32 hasn't got the time from the internet yet. Check its Wi-Fi with `bin/shutterctl status`.                                |
 | `make upload` fails to connect                      | Close anything else using the port, and hold the ESP32's BOOT button while it says `Connecting...`.                               |
 
