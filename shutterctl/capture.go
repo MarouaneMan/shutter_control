@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	maxCaptureSeconds = 600
+	maxCaptureSeconds = 600 // the firmware stops by itself 20 s later (kMaxCaptureMs in firmware/capture.h)
 	footerTimeout     = 5 * time.Second // time allowed for the ESP32 to finish after "x"
 )
 

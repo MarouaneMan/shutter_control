@@ -10,6 +10,7 @@ namespace {
 
 shutter::EdgeStream edges;
 bool running = false;
+uint32_t startedMs = 0;
 
 void IRAM_ATTR onEdge() {
   edges.record(radio::kReceivePin);
@@ -29,6 +30,7 @@ void start() {
   Serial.println("BEGIN");
   edges.reset();
   attachInterrupt(radio::kReceivePin, onEdge, CHANGE);
+  startedMs = millis();
   running = true;
 }
 
@@ -39,9 +41,14 @@ void stop() {
 }
 
 void drain() {
-  if (running) {
-    edges.drain(writeSerial);
+  if (!running) {
+    return;
   }
+  if (millis() - startedMs > kMaxCaptureMs) {
+    stop();
+    return;
+  }
+  edges.drain(writeSerial);
 }
 
 bool active() {
