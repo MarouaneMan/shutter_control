@@ -30,7 +30,9 @@ bool parseLine(const String &line, Entry &entry) {
   return true;
 }
 
-const char *parse(const String &text, std::vector<Entry> &result) {
+// Parses the whole schedule. With skipBad, lines that are malformed or name a
+// button this firmware doesn't have are dropped instead of failing the lot.
+const char *parse(const String &text, std::vector<Entry> &result, bool skipBad = false) {
   int start = 0;
   while (start < static_cast<int>(text.length())) {
     int end = text.indexOf('\n', start);
@@ -44,11 +46,17 @@ const char *parse(const String &text, std::vector<Entry> &result) {
       continue;
     }
     Entry entry;
+    const char *problem = nullptr;
     if (!parseLine(line, entry)) {
-      return "a schedule line is malformed";
+      problem = "a schedule line is malformed";
+    } else if (replay::find(entry.room, entry.button) == nullptr) {
+      problem = "the schedule names a button this firmware doesn't have";
     }
-    if (replay::find(entry.room, entry.button) == nullptr) {
-      return "the schedule names a button this firmware doesn't have";
+    if (problem != nullptr) {
+      if (skipBad) {
+        continue;
+      }
+      return problem;
     }
     if (result.size() == kMaxEntries) {
       return "too many scheduled times";
@@ -66,12 +74,12 @@ void begin() {
   const String saved = settings.getString("entries", "");
   settings.end();
 
+  // After a room is renamed or removed from the firmware, its saved times no
+  // longer match a button. Drop only those and keep the rest of the schedule.
+  // Past kMaxEntries, keep the first ones.
   std::vector<Entry> loaded;
-  // A saved entry can stop parsing after a room is removed from the firmware;
-  // start empty rather than fail.
-  if (parse(saved, loaded) == nullptr) {
-    current = loaded;
-  }
+  parse(saved, loaded, true);
+  current = loaded;
 }
 
 void loop() {
