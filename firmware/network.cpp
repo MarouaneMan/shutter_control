@@ -53,6 +53,10 @@ void begin() {
   WiFi.persistent(false);  // the credentials are kept in our own settings
   WiFi.mode(WIFI_STA);
   WiFi.setHostname(kHostname);
+  // No Wi-Fi power saving: in power-save mode the hub answers only when it
+  // wakes for a beacon, adding up to ~250 ms to each request. It runs on USB
+  // power, so staying awake costs little.
+  WiFi.setSleep(false);
   WiFi.setAutoReconnect(true);
   WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t) { addressChanged = true; }, ARDUINO_EVENT_WIFI_STA_GOT_IP);
   WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t info) { lastFailure = info.wifi_sta_disconnected.reason; },
