@@ -95,7 +95,7 @@ On the page, under a room, tap _Add a time_, pick the time, the button and the d
 | `this is the STOP button, not DOWN`                 | The wrong button was pressed. Record that button again. Nothing was overwritten.                                                  |
 | `no waveform named "bedroom up" in this firmware`   | Run `make upload` after recording. `bin/shutterctl list` shows what's on the ESP32.                                               |
 | `replay` prints `DONE` but the shutter doesn't move | `DONE` only means the radio sent it. Move the ESP32 closer to the shutter or improve its antenna, then try again.                 |
-| `/dev/ttyUSB0: permission denied`                   | Run `sudo usermod -aG dialout $USER`, then log out and back in.                                                                   |
+| `/dev/ttyUSB0: permission denied`, or `make upload` says `Permission denied: '/dev/ttyUSB0'` | Run `sudo usermod -aG dialout $USER`, then log out and back in. Already in `dialout` (check with `id`)? Just log out and back in. |
 | `/dev/ttyUSB0: no such file or directory`           | The ESP32 is unplugged or has another name. Check `ls /dev/ttyUSB*` and pass it with `bin/shutterctl --port /dev/ttyUSB1 status`. |
 | `bin/shutterctl wifi` says `could not join`         | Check the password and that the network is 2.4 GHz. Nothing was saved.                                                            |
 | http://hub.local doesn't open                       | Phone on the same Wi-Fi? `bin/shutterctl status` shows the IP address; open that instead.                                         |
